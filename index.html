@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chronicle of Draeland</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+:root {
+  --vellum:      #ffffff;
+  --vellum-dark: #f5f5f5;
+  --vellum-mid:  #fafafa;
+  --ink:         #1a1a1a;
+  --ink-mid:     #3a3a3a;
+  --ink-faint:   #7a7a7a;
+  --border-knot: #8b6930;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--vellum);
+  font-family: serif;
+  color: var(--ink);
+  min-height: 100vh;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--vellum-dark);
+  border-bottom: 4px double var(--border-knot);
+  padding: 40px 24px 28px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+header::before, header::after {
+  content: '';
+  position: absolute;
+  width: 56px; height: 56px;
+  border: 3px solid var(--border-knot);
+  opacity: 0.35;
+}
+header::before { top:8px; left:8px; border-right:none; border-bottom:none; }
+header::after  { top:8px; right:8px; border-left:none; border-bottom:none; }
+
+.hdr-rune-row {
+  font-family: 'Uncial Antiqua', serif;
+  font-size: 13px;
+  letter-spacing: 14px;
+  color: var(--border-knot);
+  opacity: 0.7;
+  margin-bottom: 12px;
+}
+header h1 {
+  font-family: 'Uncial Antiqua', serif;
+  font-size: clamp(24px, 4vw, 46px);
+  color: #8b3a1a;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  margin-bottom: 6px;
+  text-shadow: 1px 2px 0 rgba(43,29,14,0.18);
+}
+.hdr-sub {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: clamp(12px, 1.8vw, 16px);
+  color: var(--ink-mid);
+  letter-spacing: 1px;
+}
+.hdr-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px auto 0;
+  max-width: 480px;
+}
+.band-line { flex:1; height:2px; background: repeating-linear-gradient(90deg, var(--border-knot) 0, var(--border-knot) 6px, transparent 6px, transparent 12px); opacity:0.4; }
+.band-knot { width:16px; height:16px; border:2px solid var(--border-knot); transform:rotate(45deg); background:var(--vellum-dark); }
+
+/* ── LEGEND ── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  max-width: 820px;
+  margin: 22px auto 0;
+  padding: 0 20px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-family: 'IM Fell English', serif;
+  color: var(--ink-faint);
+}
+.legend-swatch {
+  width: 12px; height: 12px;
+  border: 1.5px solid rgba(43,29,14,0.25);
+  flex-shrink: 0;
+}
+
+/* ── HORIZONTAL SCROLL STAGE ── */
+.scroll-stage {
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 0 40px 40px;
+  cursor: grab;
+  user-select: none;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-stage:active { cursor: grabbing; }
+.scroll-stage::-webkit-scrollbar { height: 8px; }
+.scroll-stage::-webkit-scrollbar-track { background: var(--vellum-dark); }
+.scroll-stage::-webkit-scrollbar-thumb { background: var(--border-knot); opacity:0.5; border-radius:4px; }
+
+/* ── ERA TRACK ── */
+.era-track {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: max-content;
+  padding: 32px 0 20px;
+}
+
+/* Each era = one row */
+.era-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.era-label-row {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin-bottom: 0;
+}
+
+.era-label {
+  font-family: 'Uncial Antiqua', serif;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  padding: 4px 14px;
+  border: 2px solid currentColor;
+  background: var(--vellum-dark);
+  white-space: nowrap;
+  position: relative;
+  flex-shrink: 0;
+}
+.era-label::before, .era-label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 7px; height: 7px;
+  background: currentColor;
+  transform: translateY(-50%) rotate(45deg);
+  opacity: 0.5;
+}
+.era-label::before { left: -12px; }
+.era-label::after  { right: -12px; }
+
+.era-spine-line {
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, currentColor 0, currentColor 6px, transparent 6px, transparent 12px);
+  opacity: 0.3;
+  margin-left: 14px;
+}
+
+/* Events row for this era */
+.events-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  padding: 0 0 0 0;
+  position: relative;
+  margin-top: 0;
+}
+
+/* Horizontal spine running behind events */
+.events-row::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  top: 16px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, currentColor 0, currentColor 6px, transparent 6px, transparent 12px);
+  opacity: 0.2;
+}
+
+/* ── EVENT COLUMN ── */
+.event-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 220px;
+  flex-shrink: 0;
+  padding: 0 10px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.event-col.visible { opacity:1; transform:translateY(0); }
+
+/* Alternate above/below spine */
+.event-col.above {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.event-col.below {
+  flex-direction: column;
+}
+
+.event-dot {
+  width: 14px; height: 14px;
+  transform: rotate(45deg);
+  border: 2px solid var(--border-knot);
+  background: var(--vellum-dark);
+  flex-shrink: 0;
+  z-index: 2;
+  position: relative;
+}
+.event-col.major .event-dot {
+  background: var(--border-knot);
+}
+
+.event-stem {
+  width: 2px;
+  height: 28px;
+  background: repeating-linear-gradient(180deg, var(--border-knot) 0, var(--border-knot) 4px, transparent 4px, transparent 8px);
+  opacity: 0.35;
+  flex-shrink: 0;
+}
+
+/* Card */
+.event-card {
+  background: var(--vellum-mid);
+  border: 2px solid var(--border-knot);
+  border-top: 3px solid var(--border-knot);
+  padding: 12px 14px 10px;
+  width: 200px;
+  position: relative;
+  box-shadow: 2px 2px 0 rgba(43,29,14,0.1);
+  cursor: default;
+  transition: transform 0.2s;
+}
+.event-card:hover { transform: translateY(-2px); }
+.event-card::after {
+  content: '✦';
+  position: absolute;
+  bottom: 4px; right: 6px;
+  font-size: 8px;
+  color: var(--border-knot);
+  opacity: 0.3;
+}
+
+.event-date {
+  font-size: 9px;
+  font-style: italic;
+  color: var(--ink-faint);
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.event-title {
+  font-family: 'Uncial Antiqua', serif;
+  font-size: 11px;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+.event-body {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-mid);
+}
+.event-body ul { padding-left: 13px; margin-top: 4px; }
+.event-body li { margin-bottom: 2px; font-size: 11px; }
+
+.event-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 7px;
+}
+.figure-pill {
+  font-size: 8px;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  opacity: 0.65;
+  font-family: 'IM Fell English', serif;
+}
+
+/* Separator between eras */
+.era-separator {
+  width: 100%;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--border-knot) 0, var(--border-knot) 4px, transparent 4px, transparent 9px);
+  opacity: 0.2;
+  margin: 18px 0 10px;
+}
+
+/* ── FOOTER ── */
+footer {
+  text-align: center;
+  padding: 28px 20px;
+  border-top: 4px double var(--border-knot);
+  background: var(--vellum-dark);
+  font-family: 'Uncial Antiqua', serif;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--ink-faint);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-rune-row">ᚦ · ᚱ · ᚪ · ᛖ · ᛚ · ᚪ · ᚾ · ᛞ</div>
+  <h1>Chronicle of Draeland</h1>
+  <p class="hdr-sub">A History of Conquest, Ruin & Resurrection</p>
+  <div class="hdr-band">
+    <div class="band-line"></div>
+    <div class="band-knot"></div>
+    <div class="band-line"></div>
+    <div class="band-knot"></div>
+    <div class="band-line"></div>
+  </div>
+  <div class="legend" id="legend"></div>
+</header>
+
+<div class="scroll-stage" id="scrollStage">
+  <div class="era-track" id="eraTrack"></div>
+</div>
+
+<footer>Draeland · Kingdom Genesis World Archive · AG Reckoning</footer>
+
+<script>
+const ERAS = [
+  { id:'conquest', label:'The Godrean Conquest',      color:'#8b3a1a' },
+  { id:'province', label:'The Province at its Height', color:'#3a6b52' },
+  { id:'decline',  label:'Decline & Depletion',        color:'#7a5c3a' },
+  { id:'revolt1',  label:'The First Revolt',           color:'#3a5c7a' },
+  { id:'revolt2',  label:'The Second Revolt',          color:'#5a3a7a' },
+  { id:'aurelian', label:'The House of Aurelian',      color:'#8b6930' },
+];
+
+const EVENTS = [
+  { era:'conquest', date:'c. 1500 AG', title:'The Godrean Invasion', body:'The Godrean armies swept into Draeland, overwhelming its defenders. The native Draelic peoples rose in immediate revolt.', bullets:[], figures:['Godrean Imperium'], major:true },
+  { era:'conquest', date:'c. 1500 AG', title:'The Religious Claim', body:'The Godreans declared the native Draelics descendants of the evil brother of legend — giving the invasion the veneer of holy mandate.', bullets:[], figures:['Godrean Imperium'], major:false },
+  { era:'province', date:'c. 1700 AG', title:'A Province Transformed', body:'Two centuries of Godrean rule had reshaped Draeland utterly, with great cities and roads — though built on Draelic exploitation.', bullets:['Walled cities of stone','Roads across the empire','c. 50,000 soldiers garrisoned'], figures:[], major:true },
+  { era:'decline', date:'1800–1900 AG', title:'The Pressure Mounts', body:'Waves of attack from the Dunnish, Firthish and Vaenga raiders forced constant rebuilding. The Imperium began bleeding Draeland dry.', bullets:[], figures:['Dunnish','Firthish','Vaenga'], major:false },
+  { era:'decline', date:'1843 AG', title:'Campaign of Constans', body:'Commander Constans led a punishing campaign against the Firthish. Within years his own troops mutinied — forcing yet another costly intervention.', bullets:[], figures:['Commander Constans'], major:false },
+  { era:'decline', date:'1850 AG', title:'The Vaenga Raids Begin', body:'Vaenga raiders descended from the north. The Godreans invested heavily in coastal defences — most notably at Northaven.', bullets:[], figures:['Vaenga'], major:false },
+  { era:'decline', date:'1878 AG', title:'Battle of Adrianople', body:'Rebellion erupted across the Imperium. The Godrean King was killed in battle — a catastrophic blow to imperial authority.', bullets:[], figures:[], major:true },
+  { era:'decline', date:'After 1878 AG', title:'Draeland Left to Wither', body:'Troops were pulled from the province. Towns shrank, buildings crumbled, and even structures were dismantled for materials.', bullets:[], figures:[], major:false },
+  { era:'revolt1', date:'1881 AG', title:'Magnus Maximus Rises', body:'When the Godrean King levied new taxes, a Godrean-Draelic noble revolted. Magnus Maximus was proclaimed King and slew the Godrean King in battle.', bullets:[], figures:['Magnus Maximus'], major:true },
+  { era:'revolt1', date:'After 1881 AG', title:'Fall of Magnus Maximus', body:'Magnus Maximus was defeated and killed by Theodosius I, who reasserted Imperium control — stripping yet more troops from the province.', bullets:[], figures:['Magnus Maximus','Theodosius I'], major:false },
+  { era:'revolt1', date:'c. 1890s AG', title:'Theodosius Divides the Empire', body:'As Theodosius I lay dying, he divided the empire between his two young sons.', bullets:['Arcadius (17) — given Godrea','Honorius (10) — given Draeland'], figures:['Arcadius','Honorius'], major:false },
+  { era:'revolt2', date:'1901–02 AG', title:'Honorius Grows Greedy', body:'The young King Honorius hoarded coin shipments from Godrea. As resources dwindled, the lower classes began clipping coins to survive.', bullets:[], figures:['Honorius'], major:false },
+  { era:'revolt2', date:'1906 AG', title:'The Draelic Expel the Magistrates', body:'The Draelic expelled all Godrean magistrates and declared independence, turning to Constantine of Hundria for leadership.', bullets:[], figures:['Constantine of Hundria'], major:true },
+  { era:'revolt2', date:'1908 AG', title:'Collapse', body:'Constantine was killed in battle. With no military left, the Vaenga devastated the undefended province. Draeland entered catastrophic collapse.', bullets:['Pottery and iron production ceased','Trade sharply declined','Raids from all sides unchecked'], figures:['Constantine of Hundria','Vaenga'], major:true },
+  { era:'aurelian', date:'1910 AG', title:'Hengist & Horsa Turn', body:'Vaenga mercenaries hired in desperation made peace with the Dunnish and Firthish, demanded greater pay, then turned on the Draelic.', bullets:[], figures:['Hengist','Horsa'], major:true },
+  { era:'aurelian', date:'1914 AG', title:'Ambrosius Aurelian Proclaimed King', body:'From the wreckage, Ambrosius Aurelian was proclaimed King of Draeland. Honorius was executed by his own men.', bullets:[], figures:['Ambrosius Aurelian','Honorius'], major:true },
+  { era:'aurelian', date:'1914 AG', title:'The Order of Karnyx', body:'The nobles who first pledged loyalty to King Ambrosius were commemorated in the Order of Karnyx, bearing the Aurelian Unicorn.', bullets:[], figures:['Order of Karnyx'], major:false },
+  { era:'aurelian', date:'c. 1923 AG', title:'Battle of Badon Hill', body:'Prince Artorius Aurelian led the Draelic to a decisive victory over the Vaenga — the greatest triumph since the collapse.', bullets:[], figures:['Prince Artorius Aurelian'], major:true },
+];
+
+// Legend
+const legendEl = document.getElementById('legend');
+ERAS.forEach(era => {
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+  item.innerHTML = `<div class="legend-swatch" style="background:${era.color}"></div><span>${era.label}</span>`;
+  legendEl.appendChild(item);
+});
+
+// Group events by era
+const eraGroups = {};
+EVENTS.forEach(ev => {
+  if (!eraGroups[ev.era]) eraGroups[ev.era] = [];
+  eraGroups[ev.era].push(ev);
+});
+
+const track = document.getElementById('eraTrack');
+
+ERAS.forEach((era, eraIdx) => {
+  const events = eraGroups[era.id] || [];
+  if (!events.length) return;
+
+  if (eraIdx > 0) {
+    const sep = document.createElement('div');
+    sep.className = 'era-separator';
+    track.appendChild(sep);
+  }
+
+  // Era label row
+  const labelRow = document.createElement('div');
+  labelRow.className = 'era-label-row';
+  labelRow.innerHTML = `
+    <div class="era-label" style="color:${era.color};border-color:${era.color}">${era.label}</div>
+    <div class="era-spine-line" style="color:${era.color}"></div>
+  `;
+  track.appendChild(labelRow);
+
+  // Events row
+  const eventsRow = document.createElement('div');
+  eventsRow.className = 'events-row';
+  eventsRow.style.color = era.color;
+
+  events.forEach((ev, evIdx) => {
+    const col = document.createElement('div');
+    const pos = evIdx % 2 === 0 ? 'below' : 'above';
+    col.className = `event-col ${pos}${ev.major ? ' major' : ''}`;
+    col.style.transitionDelay = `${evIdx * 80}ms`;
+
+    const bulletsHTML = ev.bullets.length
+      ? `<ul>${ev.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>` : '';
+    const figuresHTML = ev.figures.length
+      ? `<div class="event-figures">${ev.figures.map(f=>`<span class="figure-pill" style="color:${era.color};border-color:${era.color}">${f}</span>`).join('')}</div>` : '';
+
+    col.innerHTML = `
+      <div class="event-card" style="border-top-color:${era.color}">
+        <div class="event-date">${ev.date}</div>
+        <div class="event-title" style="color:${era.color}">${ev.title}</div>
+        <div class="event-body">${ev.body}${bulletsHTML}</div>
+        ${figuresHTML}
+      </div>
+      <div class="event-stem"></div>
+      <div class="event-dot" style="border-color:${era.color}${ev.major ? ';background:'+era.color : ''}"></div>
+      <div class="event-stem"></div>
+    `;
+    eventsRow.appendChild(col);
+  });
+
+  track.appendChild(eventsRow);
+});
+
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.05 });
+document.querySelectorAll('.event-col').forEach(el => obs.observe(el));
+
+// Drag to scroll
+const stage = document.getElementById('scrollStage');
+let isDown = false, startX, scrollLeft;
+stage.addEventListener('mousedown', e => { isDown=true; startX=e.pageX-stage.offsetLeft; scrollLeft=stage.scrollLeft; });
+stage.addEventListener('mouseleave', () => isDown=false);
+stage.addEventListener('mouseup', () => isDown=false);
+stage.addEventListener('mousemove', e => {
+  if (!isDown) return;
+  e.preventDefault();
+  const x = e.pageX - stage.offsetLeft;
+  stage.scrollLeft = scrollLeft - (x - startX);
+});
+</script>
+</body>
+</html>
